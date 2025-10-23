@@ -1,0 +1,34 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: my-portfolio-ingress
+  namespace: default
+  annotations:
+    # External-DNS annotation to automatically create DNS records
+    external-dns.alpha.kubernetes.io/hostname: portfolio.saul-tzakum-ochoa.tech
+    external-dns.alpha.kubernetes.io/ttl: "300"
+    
+    # Nginx ingress annotations (if using nginx ingress controller)
+    kubernetes.io/ingress.class: "nginx"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    
+    # Cert-manager annotation for automatic TLS certificate provisioning
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - portfolio.saul-tzakum-ochoa.tech
+    secretName: my-portfolio-tls-cert
+  rules:
+  - host: portfolio.saul-tzakum-ochoa.tech
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: my-portfolio-service
+            port:
+              number: 80
